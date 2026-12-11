@@ -12,7 +12,7 @@ install flags:  --dry-run   --copy (copy instead of symlink)   --no-rules
 
 Skills are linked by name into each agent's flat skills folder, so the category
 folders here are only for you. Editing a skill in this repo changes it everywhere
-at once (symlinks). Needs only python3 >= 3.11.
+at once (symlinks). Needs only python3 >= 3.9.
 """
 from __future__ import annotations
 
@@ -23,8 +23,12 @@ import shutil
 import subprocess
 import sys
 import time
-import tomllib
 from pathlib import Path
+
+try:
+    import tomllib  # Python 3.11+
+except ImportError:  # older Pythons: a small parser for the subset catalog.toml uses
+    tomllib = None
 
 ROOT = Path(__file__).resolve().parent
 SKILLS = ROOT / "skills"
@@ -75,9 +79,37 @@ RULE_FILES = {
 
 
 # ------------------------------------------------------------------ helpers
+def _mini_toml(text: str) -> dict:
+    """Enough TOML for catalog.toml: [tables], [[arrays]], strings, bools, flat inline tables."""
+    def value(v: str):
+        v = v.strip()
+        if v.startswith("{"):
+            return {k.strip().strip('"'): value(x) for k, x in
+                    (kv.split("=", 1) for kv in re.findall(r'[\w"-]+\s*=\s*(?:"[^"]*"|\w+)', v))}
+        if v.startswith('"'):
+            return json.loads(re.match(r'"(?:[^"\\]|\\.)*"', v).group(0))
+        return {"true": True, "false": False}.get(v.split("#")[0].strip(), v)
+    root: dict = {}
+    cur = root
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if m := re.match(r"^\[\[([\w.-]+)\]\]$", line):
+            cur = {}
+            root.setdefault(m.group(1), []).append(cur)
+        elif m := re.match(r"^\[([\w.-]+)\]$", line):
+            cur = root
+            for part in m.group(1).split("."):
+                cur = cur.setdefault(part, {})
+        elif m := re.match(r'^("[^"]+"|[\w-]+)\s*=\s*(.+)$', line):
+            cur[m.group(1).strip('"')] = value(m.group(2))
+    return root
+
+
 def catalog() -> dict:
-    with (ROOT / "catalog.toml").open("rb") as f:
-        return tomllib.load(f)
+    text = (ROOT / "catalog.toml").read_text(encoding="utf-8")
+    return tomllib.loads(text) if tomllib else _mini_toml(text)
 
 
 def frontmatter_name(md: Path) -> str | None:
@@ -347,8 +379,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    if sys.version_info < (3, 11):
-        sys.exit("needs python3 >= 3.11")
+    if sys.version_info < (3, 9):
+        sys.exit("needs python3 >= 3.9")
     try:
         main()
     except BrokenPipeError:  # e.g. ./manage list | head

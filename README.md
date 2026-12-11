@@ -9,7 +9,7 @@ My skills for coding agents, organised by purpose and installed into every agent
 ./manage uninstall      # remove everything this repo added
 ```
 
-Needs `python3` 3.11 or newer and nothing else. `scripts/sync.py` additionally needs `git` and `pyyaml`.
+Needs `python3` 3.9 or newer and nothing else. `scripts/sync.py` additionally needs `git` and `pyyaml`.
 
 ## How it works
 
