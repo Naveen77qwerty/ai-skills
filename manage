@@ -1,0 +1,355 @@
+#!/usr/bin/env python3
+"""ai-skills manager: link this repo's skills and rules into every coding agent.
+
+  ./manage install     link enabled skills + always-on rules into every agent found
+  ./manage status      what is linked where, conflicts, broken links
+  ./manage list        all skills by category, with their $ summaries
+  ./manage uninstall   remove everything this repo put in agent folders
+  ./manage plugins     install the Claude-Code-only plugins (context-mode)
+
+install flags:  --dry-run   --copy (copy instead of symlink)   --no-rules
+                --only claude,agents,...   --force (back up and replace clashing skills)
+
+Skills are linked by name into each agent's flat skills folder, so the category
+folders here are only for you. Editing a skill in this repo changes it everywhere
+at once (symlinks). Needs only python3 >= 3.11.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SKILLS = ROOT / "skills"
+RULES_DIR = ROOT / "global-rules"
+HOME = Path.home()
+STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "ai-skills"
+MANIFEST = STATE / "manifest.json"
+BEGIN = "<!-- ai-skills:begin -->"
+END = "<!-- ai-skills:end -->"
+
+C = sys.stdout.isatty()
+def paint(code: str, s: str) -> str: return f"\033[{code}m{s}\033[0m" if C else s
+ok, warn, dim, bold = (lambda s: paint("32", s)), (lambda s: paint("33", s)), (lambda s: paint("2", s)), (lambda s: paint("1", s))
+
+
+def env_home(var: str, default: str) -> Path:
+    v = os.environ.get(var, "").strip()
+    return Path(v).expanduser() if v else HOME / default
+
+
+CONFIG = env_home("XDG_CONFIG_HOME", ".config")
+CLAUDE = env_home("CLAUDE_CONFIG_DIR", ".claude")
+CODEX = env_home("CODEX_HOME", ".codex")
+
+# Where each agent looks for user-level skills. ~/.agents/skills is the shared
+# Agent Skills folder: Codex, Gemini CLI, OpenCode, Copilot CLI, Cline, Cursor and
+# Kimi all read it, so one link there covers all of them (no double listings).
+TARGETS = {
+    "claude": ("Claude Code, Claude desktop, T3 Code (Claude)", CLAUDE / "skills",
+               lambda: CLAUDE.exists() or shutil.which("claude") is not None),
+    "agents": ("Codex, Gemini CLI, OpenCode, Copilot, Cline, Cursor, T3 Code (Codex)", HOME / ".agents/skills",
+               lambda: True),
+    "antigravity": ("Antigravity", HOME / ".gemini/config/skills",
+                    lambda: any(p.exists() for p in [HOME / ".gemini/antigravity", HOME / ".gemini/antigravity-ide",
+                                                     HOME / ".gemini/config", HOME / ".antigravity-ide"])),
+    "grok": ("Grok Build", env_home("GROK_HOME", ".grok") / "skills", lambda: env_home("GROK_HOME", ".grok").exists()),
+    "hermes": ("Hermes Agent", env_home("HERMES_HOME", ".hermes") / "skills", lambda: env_home("HERMES_HOME", ".hermes").exists()),
+}
+
+# Always-on instruction files. Only touched when the agent's folder already exists.
+RULE_FILES = {
+    "Claude Code": CLAUDE / "CLAUDE.md",
+    "Codex": CODEX / "AGENTS.md",
+    "Gemini CLI / Antigravity": HOME / ".gemini/GEMINI.md",
+    "OpenCode": CONFIG / "opencode/AGENTS.md",
+    "Copilot CLI": HOME / ".copilot/copilot-instructions.md",
+}
+
+
+# ------------------------------------------------------------------ helpers
+def catalog() -> dict:
+    with (ROOT / "catalog.toml").open("rb") as f:
+        return tomllib.load(f)
+
+
+def frontmatter_name(md: Path) -> str | None:
+    m = re.search(r"\A---\s*\n(.*?)\n---", md.read_text(encoding="utf-8", errors="replace"), re.S)
+    if not m:
+        return None
+    n = re.search(r"^name:\s*['\"]?([^'\"\n]+?)['\"]?\s*$", m.group(1), re.M)
+    return n.group(1).strip() if n else None
+
+
+def short_desc(md: Path) -> str:
+    text = md.read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"^\s+short-description:\s*\"?(.*?)\"?\s*$", text, re.M) or \
+        re.search(r"^description:\s*\"?(.*?)\"?\s*$", text, re.M)
+    return (m.group(1) if m else "").split(" · ", 1)[-1][:90]
+
+
+def discover() -> tuple[dict[str, Path], list[str]]:
+    """name -> skill dir for every enabled skill; plus problems found."""
+    disabled = {s["name"] for s in catalog()["skill"] if not s.get("enabled", True)}
+    found: dict[str, Path] = {}
+    problems = []
+    for md in sorted(SKILLS.glob("*/*/SKILL.md")):
+        d = md.parent
+        name = frontmatter_name(md)
+        if name != d.name:
+            problems.append(f"{d.relative_to(ROOT)}: frontmatter name {name!r} must equal folder name (skipped)")
+            continue
+        if name in disabled:
+            continue
+        if name in found:
+            problems.append(f"duplicate skill name {name!r}: {found[name].relative_to(ROOT)} and {d.relative_to(ROOT)}")
+            continue
+        found[name] = d
+    return found, problems
+
+
+def ours(p: Path) -> bool:
+    """A symlink that points into this repo."""
+    if not p.is_symlink():
+        return False
+    try:
+        return Path(os.path.realpath(p)).is_relative_to(ROOT)
+    except OSError:
+        return False
+
+
+def load_manifest() -> dict:
+    try:
+        return json.loads(MANIFEST.read_text())
+    except (OSError, ValueError):
+        return {"copies": {}, "rules": []}
+
+
+def save_manifest(m: dict) -> None:
+    STATE.mkdir(parents=True, exist_ok=True)
+    MANIFEST.write_text(json.dumps(m, indent=1, sort_keys=True))
+
+
+def backup(p: Path) -> Path:
+    dest = STATE / "backups" / time.strftime("%Y%m%d-%H%M%S") / p.relative_to(HOME) if p.is_relative_to(HOME) \
+        else STATE / "backups" / time.strftime("%Y%m%d-%H%M%S") / p.name
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(p), dest)
+    return dest
+
+
+def remove(p: Path) -> None:
+    if p.is_symlink() or p.is_file():
+        p.unlink()
+    elif p.is_dir():
+        shutil.rmtree(p)
+
+
+def rules_block() -> str:
+    parts = [f.read_text().strip() for f in sorted(RULES_DIR.glob("*.md"))]
+    head = f"<!-- Managed by {ROOT}/manage. Edit the files in global-rules/ there, then re-run ./install.sh -->"
+    return f"{BEGIN}\n{head}\n\n" + "\n\n".join(parts) + f"\n{END}"
+
+
+BLOCK_RE = re.compile(re.escape(BEGIN) + r".*?" + re.escape(END) + r"\n?", re.S)
+
+
+# ------------------------------------------------------------------ commands
+def pick_targets(only: str | None) -> dict:
+    if only:
+        names = [x.strip() for x in only.split(",")]
+        bad = [n for n in names if n not in TARGETS]
+        if bad:
+            sys.exit(f"unknown target(s): {', '.join(bad)}. Known: {', '.join(TARGETS)}")
+        return {n: TARGETS[n] for n in names}
+    return {n: t for n, t in TARGETS.items() if t[2]()}
+
+
+def install(flags: set[str], only: str | None) -> None:
+    dry, copy, force = "--dry-run" in flags, "--copy" in flags, "--force" in flags
+    skills, problems = discover()
+    for p in problems:
+        print(warn("! " + p))
+    man = load_manifest()
+    targets = pick_targets(only)
+    say = (lambda s: print(dim("[dry-run] ") + s)) if dry else print
+
+    for key, (label, tdir, _) in targets.items():
+        added = updated = kept = pruned = 0
+        clashes = []
+        copies = man["copies"].setdefault(key, [])
+        if not dry:
+            tdir.mkdir(parents=True, exist_ok=True)
+        for name, src in skills.items():
+            dest = tdir / name
+            if ours(dest):
+                if not copy and Path(os.path.realpath(dest)) == src.resolve():
+                    kept += 1
+                    continue
+                if not dry: dest.unlink()
+                updated += 1
+            elif name in copies and dest.is_dir():
+                if not dry: shutil.rmtree(dest)
+                updated += 1
+            elif dest.exists() or dest.is_symlink():
+                if not force:
+                    clashes.append(name)
+                    continue
+                if not dry:
+                    say(warn(f"  backed up existing {dest} -> {backup(dest)}"))
+                updated += 1
+            else:
+                added += 1
+            if dry:
+                continue
+            if copy:
+                shutil.copytree(src, dest, symlinks=False)
+                if name not in copies: copies.append(name)
+            else:
+                dest.symlink_to(src)
+                if name in copies: copies.remove(name)
+        # prune skills that were disabled or deleted in the repo
+        if tdir.exists():
+            for entry in tdir.iterdir():
+                if entry.name in skills:
+                    continue
+                if ours(entry) or (entry.name in copies and entry.is_dir()):
+                    if not dry: remove(entry)
+                    if entry.name in copies: copies.remove(entry.name)
+                    pruned += 1
+                elif entry.is_symlink() and not entry.exists() and "ai-skills" in os.readlink(entry):
+                    if not dry: entry.unlink()
+                    pruned += 1
+        say(f"{ok('✔')} {bold(key):<20} {tdir}  {dim(label)}")
+        say(f"    {added} added, {updated} updated, {kept} unchanged, {pruned} removed"
+            + (warn(f", {len(clashes)} skipped (already exist, not ours): {', '.join(clashes)}") if clashes else ""))
+
+    skipped = [n for n in TARGETS if n not in targets]
+    if skipped:
+        print(dim(f"  not found on this machine, skipped: {', '.join(skipped)}  (force with --only)"))
+
+    if "--no-rules" not in flags:
+        block = rules_block()
+        for label, f in RULE_FILES.items():
+            if not f.parent.exists():
+                continue
+            text = f.read_text() if f.exists() else ""
+            new = BLOCK_RE.sub(block + "\n", text) if BEGIN in text else (text.rstrip() + "\n\n" if text.strip() else "") + block + "\n"
+            if new == text:
+                say(f"{ok('✔')} rules  {f}  {dim('unchanged')}")
+                continue
+            if not dry:
+                f.write_text(new)
+                if str(f) not in man["rules"]:
+                    man["rules"].append(str(f))
+            say(f"{ok('✔')} rules  {f}  {dim('(' + label + ')')}")
+
+    if not dry:
+        save_manifest(man)
+        print(f"\n{len(skills)} skills live. Restart Claude Code / T3 Code so they rescan. Type $ (T3/Codex) or / (Claude) to see them.")
+
+
+def uninstall() -> None:
+    man = load_manifest()
+    for key, (label, tdir, _) in TARGETS.items():
+        n = 0
+        if tdir.exists():
+            for entry in tdir.iterdir():
+                if ours(entry) or (entry.name in man["copies"].get(key, []) and entry.is_dir()):
+                    remove(entry)
+                    n += 1
+        if n:
+            print(f"{ok('✔')} {key}: removed {n} skills from {tdir}")
+    for f in map(Path, man.get("rules", [])):
+        if f.exists() and BEGIN in f.read_text():
+            rest = BLOCK_RE.sub("", f.read_text()).strip()
+            if rest:
+                f.write_text(rest + "\n")
+                print(f"{ok('✔')} rules block removed from {f}")
+            else:  # the file only ever held our block: we created it, so remove it
+                f.unlink()
+                print(f"{ok('✔')} removed {f} (it only held the ai-skills rules)")
+    if MANIFEST.exists():
+        MANIFEST.unlink()
+    print("done. Your own skills and other files were not touched.")
+
+
+def status() -> None:
+    skills, problems = discover()
+    print(bold(f"repo: {ROOT}   enabled skills: {len(skills)}"))
+    for p in problems:
+        print(warn("! " + p))
+    man = load_manifest()
+    for key, (label, tdir, detect) in TARGETS.items():
+        if not tdir.exists():
+            print(f"{dim('–')} {key:<12} {dim(str(tdir) + ' (missing' + ('' if detect() else ', agent not detected') + ')')}")
+            continue
+        live = [e for e in tdir.iterdir() if (ours(e) and e.exists()) or e.name in man["copies"].get(key, [])]
+        broken = [e.name for e in tdir.iterdir() if e.is_symlink() and not e.exists()]
+        missing = [n for n in skills if n not in {e.name for e in live}]
+        foreign = [e.name for e in tdir.iterdir() if e not in live and e.name not in broken]
+        mark = ok("✔") if not missing and not broken else warn("!")
+        print(f"{mark} {key:<12} {tdir}  {len(live)} linked  {dim(label)}")
+        if missing: print(warn(f"    not installed: {', '.join(missing)}   -> run ./install.sh"))
+        if broken: print(warn(f"    broken links: {', '.join(broken)}"))
+        if foreign: print(dim(f"    other skills here (not from this repo): {', '.join(sorted(foreign))}"))
+    for label, f in RULE_FILES.items():
+        has = f.exists() and BEGIN in f.read_text()
+        if f.parent.exists():
+            print(f"{ok('✔') if has else dim('–')} rules  {f}  {dim(label)}{'' if has else dim('  (no block)')}")
+
+
+def listing() -> None:
+    cat = catalog()
+    disabled = {s["name"] for s in cat["skill"] if not s.get("enabled", True)}
+    for cdir, meta in cat["categories"].items():
+        mds = sorted((SKILLS / cdir).glob("*/SKILL.md"))
+        print(bold(f"\n{cdir}") + dim(f"  {meta['about']}"))
+        if not mds:
+            print(dim("   (empty)"))
+        for md in mds:
+            off = md.parent.name in disabled
+            line = f"   ${md.parent.name:<32} {short_desc(md)}"
+            print(dim(line + "  [off]") if off else line)
+
+
+def plugins() -> None:
+    if not shutil.which("claude"):
+        sys.exit("claude CLI not on PATH")
+    cmds = [["claude", "plugin", "marketplace", "add", "mksglu/context-mode"],
+            ["claude", "plugin", "install", "context-mode@context-mode"]]
+    for c in cmds:
+        print("$", " ".join(c))
+        subprocess.run(c, check=False)
+
+
+def main() -> None:
+    args = sys.argv[1:]
+    cmd = args[0] if args and not args[0].startswith("-") else "install"
+    rest = args[1:] if args and not args[0].startswith("-") else args
+    only = None
+    if "--only" in rest:
+        i = rest.index("--only")
+        only = rest[i + 1] if i + 1 < len(rest) else sys.exit("--only needs a value, e.g. --only claude,agents")
+        rest = rest[:i] + rest[i + 2:]
+    flags = set(rest)
+    if cmd in ("-h", "--help", "help") or "--help" in flags or "-h" in flags:
+        print(__doc__); return
+    {"install": lambda: install(flags, only), "uninstall": uninstall, "status": status,
+     "list": listing, "plugins": plugins}.get(cmd, lambda: sys.exit(f"unknown command {cmd!r}\n{__doc__}"))()
+
+
+if __name__ == "__main__":
+    if sys.version_info < (3, 11):
+        sys.exit("needs python3 >= 3.11")
+    try:
+        main()
+    except BrokenPipeError:  # e.g. ./manage list | head
+        sys.stderr.close()

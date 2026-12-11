@@ -1,0 +1,486 @@
+# ai-skills catalog: where every upstream skill comes from, where it lives
+# in this repo, and the one-line summary you see when you type `$` (T3 Code,
+# Codex) or `/` (Claude Code).
+#
+#   enabled = false   -> the skill stays in the repo but is not installed.
+#   After editing:      python3 scripts/sync.py   (re-copies + re-stamps summaries)
+#                       ./install.sh               (re-links into every agent)
+#
+# Skills you write yourself go in skills/custom/<name>/SKILL.md. They don't need an
+# entry here: the installer picks up any folder that has a SKILL.md.
+
+[sources.mattpocock]
+repo = "https://github.com/mattpocock/skills"
+ref  = "5bcbabacf49c8158152a05ce361e0b5b846dd888"
+license = "MIT"
+
+[sources.superpowers]
+repo = "https://github.com/obra/superpowers"
+ref  = "22f0b463e7a5e579904dd6211a520321035526f7"
+license = "MIT"
+
+[sources.karpathy]
+repo = "https://github.com/forrestchang/andrej-karpathy-skills"
+ref  = "2c606141936f1eeef17fa3043a72095b4765b9c2"
+license = "MIT"
+
+[sources.vercel]
+repo = "https://github.com/vercel-labs/agent-skills"
+ref  = "18e8440f8e9eebe072fe1617bf19af957e942a97"
+license = "MIT"
+
+[sources.anthropic]
+repo = "https://github.com/anthropics/skills"
+ref  = "c82f95bc9d46711013adb11f692bcd915f559ce0"
+license = "Apache-2.0 (per skill, see LICENSE.txt)"
+
+[sources.trailofbits]
+repo = "https://github.com/trailofbits/skills"
+ref  = "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5"
+license = "CC-BY-SA-4.0"
+
+[sources.caveman]
+repo = "https://github.com/JuliusBrussee/caveman"
+ref  = "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97"
+license = "MIT"
+
+# ---------------------------------------------------------------- categories
+[categories]
+"00-ground-rules"      = { tag = "RULES",  about = "How the agent should behave on every coding task." }
+"01-plan-and-think"    = { tag = "PLAN",   about = "Before code: interrogate the idea, write the spec, split the work." }
+"02-build"             = { tag = "BUILD",  about = "Writing the code: implementing plans, TDD, design, tooling." }
+"03-debug"             = { tag = "DEBUG",  about = "Something is broken or slow: find the root cause first." }
+"04-review-and-ship"   = { tag = "SHIP",   about = "Reviewing, verifying, PRs, GitHub, merging." }
+"05-frontend"          = { tag = "UI",     about = "Web UI design, accessibility, React/Next.js, browser testing." }
+"06-security"          = { tag = "SEC",    about = "Trail of Bits audits: scanners, dependency risk, diff review." }
+"07-learn-and-research"= { tag = "LEARN",  about = "Understanding things yourself: teaching, re-explaining, research." }
+"08-session-and-tokens"= { tag = "SESSION",about = "Long sessions, handoffs, saving tokens." }
+"09-meta"              = { tag = "META",   about = "Skills about skills: routers, setup, writing your own." }
+"custom"               = { tag = "MINE",   about = "Your own skills. Drop a folder with a SKILL.md here." }
+
+# ---------------------------------------------------------------- skills
+# name = the skill's real name (what you type after $ or /)
+
+# 00 ground rules
+[[skill]]
+name = "karpathy-guidelines"
+source = "karpathy"
+path = "skills/karpathy-guidelines"
+category = "00-ground-rules"
+enabled = false  # already always-on via global-rules/10-karpathy-guidelines.md
+summary = "Think first, keep it simple, make surgical changes, define done"
+
+# 01 plan and think
+[[skill]]
+name = "grill-me"
+source = "mattpocock"
+path = "skills/productivity/grill-me"
+category = "01-plan-and-think"
+summary = "Interview me hard about a plan until every decision is pinned down"
+[[skill]]
+name = "grilling"
+source = "mattpocock"
+path = "skills/productivity/grilling"
+category = "01-plan-and-think"
+summary = "The interview engine behind grill-me; stress-tests any idea"
+[[skill]]
+name = "grill-with-docs"
+source = "mattpocock"
+path = "skills/engineering/grill-with-docs"
+category = "01-plan-and-think"
+summary = "Grill a plan and write the glossary and ADRs as we go"
+[[skill]]
+name = "brainstorming"
+source = "superpowers"
+path = "skills/brainstorming"
+category = "01-plan-and-think"
+summary = "Turn a rough idea into an agreed design before any code"
+[[skill]]
+name = "writing-plans"
+source = "superpowers"
+path = "skills/writing-plans"
+category = "01-plan-and-think"
+summary = "Turn a spec into a step-by-step implementation plan"
+[[skill]]
+name = "to-spec"
+source = "mattpocock"
+path = "skills/engineering/to-spec"
+category = "01-plan-and-think"
+summary = "Turn this conversation into a spec on the issue tracker"
+[[skill]]
+name = "to-tickets"
+source = "mattpocock"
+path = "skills/engineering/to-tickets"
+category = "01-plan-and-think"
+summary = "Split a plan or spec into tickets with blocking order"
+[[skill]]
+name = "wayfinder"
+source = "mattpocock"
+path = "skills/engineering/wayfinder"
+category = "01-plan-and-think"
+summary = "Plan work too big for one session as a map of decision tickets"
+[[skill]]
+name = "to-questionnaire"
+source = "mattpocock"
+path = "skills/productivity/to-questionnaire"
+category = "01-plan-and-think"
+summary = "Turn an open decision into questions for a teammate/prof to answer"
+[[skill]]
+name = "prototype"
+source = "mattpocock"
+path = "skills/engineering/prototype"
+category = "01-plan-and-think"
+summary = "Build a throwaway prototype to answer a design question"
+[[skill]]
+name = "domain-modeling"
+source = "mattpocock"
+path = "skills/engineering/domain-modeling"
+category = "01-plan-and-think"
+summary = "Keep the project glossary and design decisions (ADRs) up to date"
+
+# 02 build
+[[skill]]
+name = "implement"
+source = "mattpocock"
+path = "skills/engineering/implement"
+category = "02-build"
+summary = "Build from a spec or tickets: TDD, then review, then commit"
+[[skill]]
+name = "implement-spec"
+source = "mattpocock"
+path = "skills/engineering/implement-spec"
+category = "02-build"
+summary = "Implement a whole spec with parallel subagents on one branch"
+[[skill]]
+name = "executing-plans"
+source = "superpowers"
+path = "skills/executing-plans"
+category = "02-build"
+summary = "Execute a written plan yourself, task by task, with checkpoints"
+[[skill]]
+name = "subagent-driven-development"
+source = "superpowers"
+path = "skills/subagent-driven-development"
+category = "02-build"
+summary = "Execute a plan by giving each task to a fresh subagent + review"
+[[skill]]
+name = "dispatching-parallel-agents"
+source = "superpowers"
+path = "skills/dispatching-parallel-agents"
+category = "02-build"
+summary = "Run 2+ independent tasks at once in parallel subagents"
+[[skill]]
+name = "tdd"
+source = "mattpocock"
+path = "skills/engineering/tdd"
+category = "02-build"
+summary = "Red-green-refactor: failing test first, then the code"
+[[skill]]
+name = "test-driven-development"
+source = "superpowers"
+path = "skills/test-driven-development"
+category = "02-build"
+summary = "Strict test-first discipline: no code before a failing test"
+[[skill]]
+name = "property-based-testing"
+source = "trailofbits"
+path = "plugins/property-based-testing/skills/property-based-testing"
+category = "02-build"
+summary = "Property tests (Hypothesis, fast-check) that hunt edge cases"
+[[skill]]
+name = "using-git-worktrees"
+source = "superpowers"
+path = "skills/using-git-worktrees"
+category = "02-build"
+summary = "Work in an isolated git worktree so your main checkout stays clean"
+[[skill]]
+name = "codebase-design"
+source = "mattpocock"
+path = "skills/engineering/codebase-design"
+category = "02-build"
+summary = "Design deep modules: small interfaces, hidden complexity"
+[[skill]]
+name = "improve-codebase-architecture"
+source = "mattpocock"
+path = "skills/engineering/improve-codebase-architecture"
+category = "02-build"
+summary = "Find refactor opportunities, HTML report, then grill the one you pick"
+[[skill]]
+name = "modern-python"
+source = "trailofbits"
+path = "plugins/modern-python/skills/modern-python"
+category = "02-build"
+summary = "Set up Python with uv, ruff and ty instead of pip/poetry"
+
+# 03 debug
+[[skill]]
+name = "diagnosing-bugs"
+source = "mattpocock"
+path = "skills/engineering/diagnosing-bugs"
+category = "03-debug"
+summary = "Disciplined loop for hard bugs and slowdowns"
+[[skill]]
+name = "systematic-debugging"
+source = "superpowers"
+path = "skills/systematic-debugging"
+category = "03-debug"
+summary = "Find the root cause before proposing any fix"
+
+# 04 review and ship
+[[skill]]
+name = "code-review"
+source = "mattpocock"
+path = "skills/engineering/code-review"
+category = "04-review-and-ship"
+summary = "Review a diff against repo standards and the spec (replaces Claude's built-in /code-review)"
+[[skill]]
+name = "requesting-code-review"
+source = "superpowers"
+path = "skills/requesting-code-review"
+category = "04-review-and-ship"
+summary = "Have a reviewer subagent check the work before merging"
+[[skill]]
+name = "receiving-code-review"
+source = "superpowers"
+path = "skills/receiving-code-review"
+category = "04-review-and-ship"
+summary = "Handle review feedback with rigor, not blind agreement"
+[[skill]]
+name = "verification-before-completion"
+source = "superpowers"
+path = "skills/verification-before-completion"
+category = "04-review-and-ship"
+summary = "Run the checks and show the output before saying 'done'"
+[[skill]]
+name = "finishing-a-development-branch"
+source = "superpowers"
+path = "skills/finishing-a-development-branch"
+category = "04-review-and-ship"
+summary = "Wrap up a branch: tests, then merge, PR or discard"
+[[skill]]
+name = "pr"
+source = "mattpocock"
+path = "skills/engineering/pr"
+category = "04-review-and-ship"
+summary = "Write a clear pull request description"
+[[skill]]
+name = "triage"
+source = "mattpocock"
+path = "skills/engineering/triage"
+category = "04-review-and-ship"
+summary = "Sort GitHub issues and PRs into agent-ready briefs"
+[[skill]]
+name = "gh-cli"
+source = "trailofbits"
+path = "plugins/gh-cli/skills/gh-cli"
+category = "04-review-and-ship"
+summary = "Use the logged-in gh CLI for anything GitHub"
+[[skill]]
+name = "second-opinion"
+source = "trailofbits"
+path = "plugins/second-opinion/skills/second-opinion"
+category = "04-review-and-ship"
+summary = "Get an independent review of your changes from Codex"
+
+# 05 frontend
+[[skill]]
+name = "frontend-design"
+source = "anthropic"
+path = "skills/frontend-design"
+category = "05-frontend"
+summary = "Distinctive, deliberate UI instead of the generic AI look"
+[[skill]]
+name = "web-design-guidelines"
+source = "vercel"
+path = "skills/web-design-guidelines"
+category = "05-frontend"
+summary = "Audit UI code for accessibility and UX issues (file:line)"
+[[skill]]
+name = "vercel-react-best-practices"
+source = "vercel"
+path = "skills/react-best-practices"
+category = "05-frontend"
+summary = "Performance rules for React and Next.js code"
+[[skill]]
+name = "vercel-composition-patterns"
+source = "vercel"
+path = "skills/composition-patterns"
+category = "05-frontend"
+enabled = false
+summary = "Fix boolean-prop sprawl with compound components"
+[[skill]]
+name = "webapp-testing"
+source = "anthropic"
+path = "skills/webapp-testing"
+category = "05-frontend"
+summary = "Test a local web app in a real browser with Playwright"
+
+# 06 security
+[[skill]]
+name = "semgrep"
+source = "trailofbits"
+path = "plugins/static-analysis/skills/semgrep"
+category = "06-security"
+summary = "Run a Semgrep security scan (needs semgrep installed)"
+[[skill]]
+name = "codeql"
+source = "trailofbits"
+path = "plugins/static-analysis/skills/codeql"
+category = "06-security"
+summary = "Deep data-flow security scan with CodeQL (needs codeql)"
+[[skill]]
+name = "sarif-parsing"
+source = "trailofbits"
+path = "plugins/static-analysis/skills/sarif-parsing"
+category = "06-security"
+summary = "Read and summarise SARIF results from scanners"
+[[skill]]
+name = "supply-chain-risk-auditor"
+source = "trailofbits"
+path = "plugins/supply-chain-risk-auditor/skills/supply-chain-risk-auditor"
+category = "06-security"
+summary = "Audit dependencies for advisories and abandoned packages"
+[[skill]]
+name = "differential-review"
+source = "trailofbits"
+path = "plugins/differential-review/skills/differential-review"
+category = "06-security"
+summary = "Security review of a diff or PR, with blast radius"
+[[skill]]
+name = "sharp-edges"
+source = "trailofbits"
+path = "plugins/sharp-edges/skills/sharp-edges"
+category = "06-security"
+summary = "Spot footgun APIs and dangerous configs"
+[[skill]]
+name = "fp-check"
+source = "trailofbits"
+path = "plugins/fp-check/skills/fp-check"
+category = "06-security"
+summary = "Verify a suspected bug: true or false positive, with evidence"
+[[skill]]
+name = "variant-analysis"
+source = "trailofbits"
+path = "plugins/variant-analysis/skills/variant-analysis"
+category = "06-security"
+summary = "Found one bug? Hunt its siblings across the codebase"
+
+# 07 learn and research
+[[skill]]
+name = "teach"
+source = "mattpocock"
+path = "skills/productivity/teach"
+category = "07-learn-and-research"
+summary = "Teach me a concept step by step, in this codebase"
+[[skill]]
+name = "wait-what"
+source = "mattpocock"
+path = "skills/productivity/wait-what"
+category = "07-learn-and-research"
+summary = "That last answer didn't land: re-explain it simply"
+[[skill]]
+name = "research"
+source = "mattpocock"
+path = "skills/engineering/research"
+category = "07-learn-and-research"
+summary = "Research a question from primary sources into a cited .md file"
+
+# 08 session and tokens
+[[skill]]
+name = "handoff"
+source = "mattpocock"
+path = "skills/productivity/handoff"
+category = "08-session-and-tokens"
+summary = "Compress this session into a doc a fresh agent can continue from"
+[[skill]]
+name = "retro"
+source = "mattpocock"
+path = "skills/engineering/retro"
+category = "08-session-and-tokens"
+summary = "Retro on a session: what to improve in your agent setup"
+[[skill]]
+name = "caveman"
+source = "caveman"
+path = "skills/caveman"
+category = "08-session-and-tokens"
+summary = "Terse mode: answers only, far fewer tokens, until 'stop caveman'"
+[[skill]]
+name = "caveman-commit"
+source = "caveman"
+path = "skills/caveman-commit"
+category = "08-session-and-tokens"
+summary = "Short Conventional Commits message, intent only"
+[[skill]]
+name = "caveman-review"
+source = "caveman"
+path = "skills/caveman-review"
+category = "08-session-and-tokens"
+enabled = false
+summary = "One-line-per-finding code review (clashes with code-review triggers)"
+[[skill]]
+name = "caveman-compress"
+source = "caveman"
+path = "skills/caveman-compress"
+category = "08-session-and-tokens"
+enabled = false
+summary = "Compress CLAUDE.md/notes into caveman form to save input tokens"
+
+# 09 meta
+[[skill]]
+name = "ask-matt"
+source = "mattpocock"
+path = "skills/engineering/ask-matt"
+category = "09-meta"
+summary = "Not sure which flow to use? Routes you to the right Matt Pocock skill"
+[[skill]]
+name = "setup-matt-pocock-skills"
+source = "mattpocock"
+path = "skills/engineering/setup-matt-pocock-skills"
+category = "09-meta"
+summary = "Run once per repo before using Matt's engineering skills"
+[[skill]]
+name = "wizard"
+source = "mattpocock"
+path = "skills/engineering/wizard"
+category = "09-meta"
+summary = "Generate a bash wizard for setup steps only a human can do"
+[[skill]]
+name = "writing-for-agents"
+source = "mattpocock"
+path = "skills/productivity/writing-for-agents"
+category = "09-meta"
+summary = "How to write good skills and AGENTS.md / CLAUDE.md files"
+[[skill]]
+name = "writing-skills"
+source = "superpowers"
+path = "skills/writing-skills"
+category = "09-meta"
+summary = "Write and pressure-test new skills, TDD style"
+[[skill]]
+name = "skill-creator"
+source = "anthropic"
+path = "skills/skill-creator"
+category = "09-meta"
+summary = "Create, improve and benchmark your own skills"
+[[skill]]
+name = "using-superpowers"
+source = "superpowers"
+path = "skills/using-superpowers"
+category = "09-meta"
+enabled = false
+summary = "Superpowers bootstrap: check skills before EVERY reply (heavy, off)"
+[[skill]]
+name = "diagnosing-superpowers"
+source = "superpowers"
+path = "skills/diagnosing-superpowers"
+category = "09-meta"
+enabled = false
+summary = "Post-mortem when a Superpowers session went wrong"
+
+# ---------------------------------------------------------------- global rules
+# Always-on instructions ("read before every task"). The installer stitches every
+# file in global-rules/ into each agent's global rules file between marker lines.
+[[rule]]
+source = "karpathy"
+path = "CLAUDE.md"
+dest = "global-rules/10-karpathy-guidelines.md"
