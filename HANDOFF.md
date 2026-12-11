@@ -225,7 +225,10 @@ existed, no merging. Result: **65 → 125 skills in the repo, 59 → 117 install
    commands, ~40 subagent definitions, hooks and a CLI, installed by `npx get-shit-done-cc`. It
    cannot be a catalog entry. It also writes into `~/.claude/commands` and `~/.claude/agents`
    directly, outside this repo's management, and its `gsd-code-reviewer` would sit next to Matt's
-   `code-review`. **Left uninstalled, awaiting his decision.**
+   `code-review`. **Naveen's decision, asked and answered 2026-12-11: leave it out.** Reasons: the
+   round-one research already declined GSD as overkill for small fixes, and he now has two
+   spec-driven pipelines (speckit, egm) covering similar ground. Don't re-propose it; if he ever
+   wants it, `npx get-shit-done-cc`, ideally inside one throwaway repo rather than globally.
 2. **8 of stitch's 16 skills are named `stitch::<x>`** (plugin-namespaced: `stitch::generate-design`,
    `stitch::code-to-design`, `stitch::extract-design-md`, `stitch::extract-static-html`,
    `stitch::manage-design-system`, `stitch::upload-to-stitch`, `stitch::react-components`,
