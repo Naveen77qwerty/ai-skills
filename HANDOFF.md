@@ -186,3 +186,77 @@ are user-invoked only by design.
 is **T3 Code's own bucket-sync folder** (`.bucket-<uuid>` markers, UUID-named dirs; it is where
 the `anthropic-skills:*` set comes from). `manage status` lists both under "not from this repo",
 which is correct behaviour.
+
+---
+
+## 10. Second round — 2026-12-11, Naveen's own list
+
+He named 14 things he'd saved and asked for all of them, categorised, best variant where several
+existed, no merging. Result: **65 → 125 skills in the repo, 59 → 117 installed**, 12 new sources.
+
+| He said | Picked | Skills | Note |
+|---|---|---|---|
+| the be-ambitious URL | robonuggets/be-ambitious | 1 | root-level SKILL.md, MIT |
+| speckit | dceoy/speckit-agent-skills | 11 (1 off) | **AGPL-3.0** — see warning below |
+| frontend-design | *already installed* (anthropic) | 0 | nothing to do |
+| UI/UX pro max | nextlevelbuilder/ui-ux-pro-max-skill | 7 | `.claude/skills/`, not the `cli/assets/` mirror |
+| stitch skills | google-labs-code/stitch-skills | 8 of 16 | see the `stitch::` problem below |
+| astryx | meta/astryx | 1 | `plugins/astryx/skills/astryx` |
+| agent browser | vercel-labs/agent-browser | 1 | `skills/agent-browser`; `skill-data/*` is CLI-internal, skipped |
+| ponytail | DietrichGebert/ponytail | 6 | `skills/`, not the `.openclaw/` mirror |
+| unslop | heydamir/unslop | 1 | **CC-BY-4.0**, attribution required |
+| elephant goldfish | google/elephant-goldfish-model | 8 | skipped `openai/skills/egm-in-chat` (variant of egm-lite) |
+| agent reach | Panniantong/Agent-Reach | 1 | source folder is `agent_reach/skill`, frontmatter name is `agent-reach` |
+| claude code setup | centminmod/my-claude-code-setup | 7 | |
+| everything claude code | WorldFlowAI/everything-claude-code | 8 of 11 | **no license**; 3 are broken, below |
+| get shit done | — | **0** | not a skill pack, see below |
+
+### Variants rejected (he said pick the best, don't merge)
+- **unslop** is three unrelated projects with the same name. Took heydamir/unslop (29k★, UI).
+  Left: theclaymethod/unslop (writing, **no license**), felipebasurto/unslop-ui (MIT, copy only).
+- **ponytail**: took the canonical DietrichGebert repo over ponytail-lite and karpathy-ponytail-skills.
+- **speckit**: github/spec-kit itself ships only 2 skills (`add-community-extension`, `code-review`
+  — the latter would collide with Matt's). dceoy/speckit-agent-skills is the real skill-form port.
+- **elephant-goldfish**: google's over vshvedov's (107★).
+- Every repo with a mirrored skill tree (`.cursor/`, `.openclaw/`, `cli/assets/`) — took one copy.
+
+### Four things that genuinely could not be done as asked
+1. **get-shit-done has zero SKILL.md.** It is an npm package (`get-shit-done-cc` v1.50.0) with 68
+   commands, ~40 subagent definitions, hooks and a CLI, installed by `npx get-shit-done-cc`. It
+   cannot be a catalog entry. It also writes into `~/.claude/commands` and `~/.claude/agents`
+   directly, outside this repo's management, and its `gsd-code-reviewer` would sit next to Matt's
+   `code-review`. **Left uninstalled, awaiting his decision.**
+2. **8 of stitch's 16 skills are named `stitch::<x>`** (plugin-namespaced: `stitch::generate-design`,
+   `stitch::code-to-design`, `stitch::extract-design-md`, `stitch::extract-static-html`,
+   `stitch::manage-design-system`, `stitch::upload-to-stitch`, `stitch::react-components`,
+   `stitch::react-native`). `name` must equal the folder name, and `::` is not a valid skill name
+   standalone — they only work installed as the upstream *plugin*. Took the 8 plain-named ones.
+   Those 8 are also the MCP-dependent core, so the plugin route
+   (`claude plugin marketplace add google-labs-code/stitch-skills`) + the Stitch MCP server is the
+   only way to get them.
+3. **3 of everything-claude-code's 11 skills have no YAML frontmatter at all** — `eval-harness`,
+   `project-guidelines-example`, `verification-loop` start straight at `# Heading`. No name, no
+   description, so no agent can load them. Took the other 8.
+4. **Nothing from stitch works without the Stitch MCP server**, installed separately.
+
+### Licence problems to know about
+- **dceoy/speckit-agent-skills is AGPL-3.0.** Fine for private use. If this repo is ever made
+  public, AGPL is viral and would reach the whole repo. Both facts are recorded in `catalog.toml`.
+- **WorldFlowAI/everything-claude-code has no licence file**, and was last pushed 2026-01-23.
+  No redistribution rights at all; private use only.
+- heydamir/unslop is CC-BY-4.0 (attribution), stitch and egm are Apache-2.0, the rest MIT.
+
+### Turned off on purpose (3 of 60)
+- `speckit-taskstoissues` — upstream's own description says "Deprecated:".
+- `security-review` (everything-claude-code) — the name collides with Claude Code's **built-in**
+  `/security-review`; installing it silently overrides it, the same trap as Matt's `code-review`.
+- (`vercel-composition-patterns`, `karpathy-guidelines`, `using-superpowers`,
+  `diagnosing-superpowers`, `caveman-review`, `caveman-compress` stay off from round one.)
+
+### The cost, measured
+Enabled descriptions now total **36,106 characters ≈ 9,000 tokens of context per session**, up from
+roughly 6k. Check with `/context`. Overlaps worth watching: `ponytail` vs the Karpathy global rule
+(same job — simplicity and surgical changes); `tdd-workflow` vs `tdd` vs `test-driven-development`
+(three now); `speckit-*` vs `egm-*` vs `to-spec`/`writing-plans` (three spec-driven pipelines);
+`agent-browser` vs `webapp-testing`; `consult-codex` vs `second-opinion`. Generic new names to keep
+an eye on for future collisions: `design`, `brand`, `slides`, `design-system`, `ui-styling`.

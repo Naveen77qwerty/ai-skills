@@ -44,6 +44,67 @@ repo = "https://github.com/JuliusBrussee/caveman"
 ref  = "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97"
 license = "MIT"
 
+# ---------------------------------------------- added 2026-12-11 (Naveen's list)
+[sources.beambitious]
+repo = "https://github.com/robonuggets/be-ambitious"
+ref  = "dc116a3ebd8cf772e4d0930626f67369bd60399d"
+license = "MIT"
+
+[sources.speckit]
+repo = "https://github.com/dceoy/speckit-agent-skills"
+ref  = "86ae9e5b47e76933fb42b4ce40e88ab432b3f608"
+license = "AGPL-3.0  # !! strong copyleft: fine privately, viral if this repo is ever published"
+
+[sources.uiuxpromax]
+repo = "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill"
+ref  = "95b29e8302d486bb41278b3e0d3602637d7e059a"
+license = "MIT"
+
+[sources.stitch]
+repo = "https://github.com/google-labs-code/stitch-skills"
+ref  = "953d8f86cb1d19517afc93350e376b56778ee73e"
+license = "Apache-2.0"
+
+[sources.astryx]
+repo = "https://github.com/meta/astryx"
+ref  = "0394259004138a98f75424f0280be28e3a7421d1"
+license = "MIT"
+
+[sources.agentbrowser]
+repo = "https://github.com/vercel-labs/agent-browser"
+ref  = "ddf1e81cacfaf5c1e3fc2c004e4372875e03f38c"
+license = "Apache-2.0"
+
+[sources.ponytail]
+repo = "https://github.com/DietrichGebert/ponytail"
+ref  = "14f133a35df6c6e629faaec19135c0aa79d05665"
+license = "MIT"
+
+[sources.unslop]
+repo = "https://github.com/heydamir/unslop"
+ref  = "896748a3220f50b16070b065941d9abba9e9b4f3"
+license = "CC-BY-4.0  # attribution required, keep the LICENSE file"
+
+[sources.egm]
+repo = "https://github.com/google/elephant-goldfish-model"
+ref  = "239a763c596f45c9365de702320c29ddf9ab71fd"
+license = "Apache-2.0"
+
+[sources.agentreach]
+repo = "https://github.com/Panniantong/Agent-Reach"
+ref  = "8d9ecc1f5521fe7d223cde782aaa4005695e2671"
+license = "MIT"
+
+[sources.ccsetup]
+repo = "https://github.com/centminmod/my-claude-code-setup"
+ref  = "3262389f411d0d7e6c912f497660eefd6e60efd3"
+license = "MIT"
+
+[sources.everythingcc]
+repo = "https://github.com/WorldFlowAI/everything-claude-code"
+ref  = "432485ba6b92c14fb357276a98957f348bcff9ee"
+license = "NONE  # !! no license file upstream: do not redistribute, private use only"
+
 # ---------------------------------------------------------------- categories
 [categories]
 "00-ground-rules"      = { tag = "RULES",  about = "How the agent should behave on every coding task." }
@@ -484,3 +545,385 @@ summary = "Post-mortem when a Superpowers session went wrong"
 source = "karpathy"
 path = "CLAUDE.md"
 dest = "global-rules/10-karpathy-guidelines.md"
+
+# ================================================ added 2026-12-11 (Naveen's list)
+
+# --- 00 ground rules
+[[skill]]
+name = "ponytail"
+source = "ponytail"
+path = "skills/ponytail"
+category = "00-ground-rules"
+summary = "Lazy senior dev mode: the smallest change that fully solves the task"
+[[skill]]
+name = "coding-standards"
+source = "everythingcc"
+path = "skills/coding-standards"
+category = "00-ground-rules"
+summary = "House style for TypeScript, JavaScript, React and Node"
+
+# --- 01 plan and think
+[[skill]]
+name = "be-ambitious"
+source = "beambitious"
+path = ""
+category = "01-plan-and-think"
+summary = "Aim higher: the goal beyond the goal, expert depth, other fields' methods"
+[[skill]]
+name = "speckit-constitution"
+source = "speckit"
+path = "skills/speckit-constitution"
+category = "01-plan-and-think"
+summary = "Write the project constitution: the principles every spec must obey"
+[[skill]]
+name = "speckit-specify"
+source = "speckit"
+path = "skills/speckit-specify"
+category = "01-plan-and-think"
+summary = "Turn a plain-language feature idea into a formal spec.md"
+[[skill]]
+name = "speckit-clarify"
+source = "speckit"
+path = "skills/speckit-clarify"
+category = "01-plan-and-think"
+summary = "Find the holes in a spec by asking up to 5 targeted questions"
+[[skill]]
+name = "speckit-plan"
+source = "speckit"
+path = "skills/speckit-plan"
+category = "01-plan-and-think"
+summary = "Turn a spec into plan.md with design artifacts"
+[[skill]]
+name = "speckit-tasks"
+source = "speckit"
+path = "skills/speckit-tasks"
+category = "01-plan-and-think"
+summary = "Break a plan into a dependency-ordered tasks.md"
+[[skill]]
+name = "speckit-baseline"
+source = "speckit"
+path = "skills/speckit-baseline"
+category = "01-plan-and-think"
+summary = "Reverse-engineer a spec out of code that already exists"
+[[skill]]
+name = "speckit-taskstoissues"
+source = "speckit"
+path = "skills/speckit-taskstoissues"
+category = "01-plan-and-think"
+enabled = false  # upstream marks this one Deprecated; flip to true if you want it
+summary = "Push tasks.md onto GitHub as ordered issues"
+[[skill]]
+name = "egm-brainstorm"
+source = "egm"
+path = "skills/egm-brainstorm"
+category = "01-plan-and-think"
+summary = "EGM step 1: half-baked idea into structured hypotheses"
+[[skill]]
+name = "egm-draft"
+source = "egm"
+path = "skills/egm-draft"
+category = "01-plan-and-think"
+summary = "EGM step 2: draft the design doc section by section"
+[[skill]]
+name = "egm-lite"
+source = "egm"
+path = "skills/egm-lite"
+category = "01-plan-and-think"
+summary = "The 5-step EGM protocol for small fixes and quick iterations"
+[[skill]]
+name = "task-breakdown"
+source = "ccsetup"
+path = ".claude/skills/task-breakdown"
+category = "01-plan-and-think"
+summary = "Group a session's turns into what you were actually trying to do"
+
+# --- 02 build
+[[skill]]
+name = "speckit-implement"
+source = "speckit"
+path = "skills/speckit-implement"
+category = "02-build"
+summary = "Execute every task in tasks.md in order"
+[[skill]]
+name = "speckit-converge"
+source = "speckit"
+path = "skills/speckit-converge"
+category = "02-build"
+summary = "Diff the codebase against the spec and queue whatever is still unbuilt"
+[[skill]]
+name = "egm-bootstrap"
+source = "egm"
+path = "skills/egm-bootstrap"
+category = "02-build"
+summary = "Write README.md files across a whole repo subtree"
+[[skill]]
+name = "backend-patterns"
+source = "everythingcc"
+path = "skills/backend-patterns"
+category = "02-build"
+summary = "API design, DB optimisation and server patterns for Node and Next"
+[[skill]]
+name = "clickhouse-io"
+source = "everythingcc"
+path = "skills/clickhouse-io"
+category = "02-build"
+summary = "ClickHouse query and analytics patterns"
+[[skill]]
+name = "tdd-workflow"
+source = "everythingcc"
+path = "skills/tdd-workflow"
+category = "02-build"
+summary = "Test-first with an 80%+ coverage bar across unit and integration"
+
+# --- 04 review and ship
+[[skill]]
+name = "speckit-analyze"
+source = "speckit"
+path = "skills/speckit-analyze"
+category = "04-review-and-ship"
+summary = "Check spec, plan and tasks against each other for drift"
+[[skill]]
+name = "speckit-checklist"
+source = "speckit"
+path = "skills/speckit-checklist"
+category = "04-review-and-ship"
+summary = "Generate a per-feature review checklist"
+[[skill]]
+name = "ponytail-review"
+source = "ponytail"
+path = "skills/ponytail-review"
+category = "04-review-and-ship"
+summary = "Review a change: right, safe, holds under load, every line needed"
+[[skill]]
+name = "ponytail-audit"
+source = "ponytail"
+path = "skills/ponytail-audit"
+category = "04-review-and-ship"
+summary = "Whole-repo audit: bugs, security, load, untested risk, what to delete"
+[[skill]]
+name = "ponytail-debt"
+source = "ponytail"
+path = "skills/ponytail-debt"
+category = "04-review-and-ship"
+summary = "List every shortcut: comment as a debt ledger"
+[[skill]]
+name = "egm-review"
+source = "egm"
+path = "skills/egm-review"
+category = "04-review-and-ship"
+summary = "Run the EGM Goldfish review protocol over a design doc"
+[[skill]]
+name = "egm-review-loop"
+source = "egm"
+path = "skills/egm-review-loop"
+category = "04-review-and-ship"
+summary = "Automated antagonistic multi-agent review loop against the quality bar"
+[[skill]]
+name = "egm-resolve"
+source = "egm"
+path = "skills/egm-resolve"
+category = "04-review-and-ship"
+summary = "Take the reviewers' deficiency reports and apply the fixes"
+[[skill]]
+name = "egm-drift-report"
+source = "egm"
+path = "skills/egm-drift-report"
+category = "04-review-and-ship"
+summary = "Report where the design docs and the code have drifted apart"
+[[skill]]
+name = "consult-codex"
+source = "ccsetup"
+path = ".claude/skills/consult-codex"
+category = "04-review-and-ship"
+summary = "Quick second opinion on a diff from OpenAI Codex"
+[[skill]]
+name = "consult-zai"
+source = "ccsetup"
+path = ".claude/skills/consult-zai"
+category = "04-review-and-ship"
+summary = "Quick second opinion on a diff from z.ai GLM"
+
+# --- 05 frontend
+[[skill]]
+name = "ui-ux-pro-max"
+source = "uiuxpromax"
+path = ".claude/skills/ui-ux-pro-max"
+category = "05-frontend"
+summary = "Design intelligence for web, mobile and desktop interfaces"
+[[skill]]
+name = "design"
+source = "uiuxpromax"
+path = ".claude/skills/design"
+category = "05-frontend"
+summary = "The big one: brand, tokens, UI styling and logo generation together"
+[[skill]]
+name = "design-system"
+source = "uiuxpromax"
+path = ".claude/skills/design-system"
+category = "05-frontend"
+summary = "Three-layer design tokens: primitive, semantic, component"
+[[skill]]
+name = "ui-styling"
+source = "uiuxpromax"
+path = ".claude/skills/ui-styling"
+category = "05-frontend"
+summary = "Build accessible UI with shadcn/ui, Radix and Tailwind"
+[[skill]]
+name = "brand"
+source = "uiuxpromax"
+path = ".claude/skills/brand"
+category = "05-frontend"
+summary = "Brand voice, visual identity and messaging frameworks"
+[[skill]]
+name = "banner-design"
+source = "uiuxpromax"
+path = ".claude/skills/banner-design"
+category = "05-frontend"
+summary = "Banners for social, ads, hero sections and print"
+[[skill]]
+name = "slides"
+source = "uiuxpromax"
+path = ".claude/skills/slides"
+category = "05-frontend"
+summary = "HTML presentations with Chart.js and design tokens"
+[[skill]]
+name = "unslop"
+source = "unslop"
+path = "skills/unslop"
+category = "05-frontend"
+summary = "Turn vibecoded AI-looking UI into something with its own character"
+[[skill]]
+name = "astryx"
+source = "astryx"
+path = "plugins/astryx/skills/astryx"
+category = "05-frontend"
+summary = "Meta's agent-ready design system, driven by the astryx command"
+[[skill]]
+name = "agent-browser"
+source = "agentbrowser"
+path = "skills/agent-browser"
+category = "05-frontend"
+summary = "Drive a real browser from the CLI: navigate, fill, click, screenshot"
+[[skill]]
+name = "frontend-patterns"
+source = "everythingcc"
+path = "skills/frontend-patterns"
+category = "05-frontend"
+summary = "React and Next patterns for state, performance and UI"
+[[skill]]
+name = "ai-image-creator"
+source = "ccsetup"
+path = ".claude/skills/ai-image-creator"
+category = "05-frontend"
+summary = "Generate, edit or analyse images via OpenRouter models"
+[[skill]]
+name = "taste-design"
+source = "stitch"
+path = "plugins/stitch-utilities/skills/taste-design"
+category = "05-frontend"
+summary = "Anti-generic UI standards written into a DESIGN.md"
+[[skill]]
+name = "design-md"
+source = "stitch"
+path = "plugins/stitch-utilities/skills/design-md"
+category = "05-frontend"
+summary = "Synthesise a semantic design system into DESIGN.md"
+[[skill]]
+name = "site-md"
+source = "stitch"
+path = "plugins/stitch-utilities/skills/site-md"
+category = "05-frontend"
+summary = "Turn site requirements into a SITE.md project constitution"
+[[skill]]
+name = "enhance-prompt"
+source = "stitch"
+path = "plugins/stitch-utilities/skills/enhance-prompt"
+category = "05-frontend"
+summary = "Sharpen a vague UI idea into a precise design prompt"
+[[skill]]
+name = "stitch-loop"
+source = "stitch"
+path = "plugins/stitch-utilities/skills/stitch-loop"
+category = "05-frontend"
+summary = "Iteratively build a site with a baton-passing agent loop"
+[[skill]]
+name = "shadcn-ui"
+source = "stitch"
+path = "plugins/stitch-build/skills/shadcn-ui"
+category = "05-frontend"
+summary = "Find, install and customise shadcn/ui components"
+[[skill]]
+name = "react-vite-dashboard"
+source = "stitch"
+path = "plugins/stitch-build/skills/react-vite-dashboard"
+category = "05-frontend"
+summary = "Build a React + Vite dashboard with TanStack Query and tokens"
+[[skill]]
+name = "remotion"
+source = "stitch"
+path = "plugins/stitch-build/skills/remotion"
+category = "05-frontend"
+summary = "Generate walkthrough videos with Remotion"
+
+# --- 06 security
+[[skill]]
+name = "security-review"
+source = "everythingcc"
+path = "skills/security-review"
+category = "06-security"
+enabled = false  # name collides with Claude Code's built-in /security-review; flip to true to override it
+summary = "Checks for auth, user input, secrets and payment code"
+
+# --- 07 learn and research
+[[skill]]
+name = "agent-reach"
+source = "agentreach"
+path = "agent_reach/skill"
+category = "07-learn-and-research"
+summary = "Read Reddit, X, YouTube, GitHub and more from one CLI"
+[[skill]]
+name = "continuous-learning"
+source = "everythingcc"
+path = "skills/continuous-learning"
+category = "07-learn-and-research"
+summary = "Harvest reusable patterns out of past sessions into new skills"
+[[skill]]
+name = "claude-docs-consultant"
+source = "ccsetup"
+path = ".claude/skills/claude-docs-consultant"
+category = "07-learn-and-research"
+summary = "Look things up in the official Claude Code docs"
+
+# --- 08 session and tokens
+[[skill]]
+name = "session-metrics"
+source = "ccsetup"
+path = ".claude/skills/session-metrics"
+category = "08-session-and-tokens"
+summary = "Tally this session's token use and cost from the raw log"
+[[skill]]
+name = "audit-session-metrics"
+source = "ccsetup"
+path = ".claude/skills/audit-session-metrics"
+category = "08-session-and-tokens"
+summary = "Audit a metrics export for where the tokens went to waste"
+[[skill]]
+name = "strategic-compact"
+source = "everythingcc"
+path = "skills/strategic-compact"
+category = "08-session-and-tokens"
+summary = "Compact at phase boundaries instead of whenever it fills up"
+
+# --- 09 meta
+[[skill]]
+name = "ponytail-help"
+source = "ponytail"
+path = "skills/ponytail-help"
+category = "09-meta"
+summary = "Reference card for ponytail's levels and commands"
+[[skill]]
+name = "ponytail-gain"
+source = "ponytail"
+path = "skills/ponytail-gain"
+category = "09-meta"
+summary = "Show ponytail's measured savings in code, cost and speed"
