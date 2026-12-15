@@ -16,6 +16,7 @@ Web UI design, accessibility, React/Next.js, browser testing.
 | `$frontend-design` | Distinctive, deliberate UI instead of the generic AI look | anthropic | on |
 | `$frontend-patterns` | React and Next patterns for state, performance and UI | everythingcc | on |
 | `$react-vite-dashboard` | Build a React + Vite dashboard with TanStack Query and tokens | stitch | on |
+| `$reanimate` | Clone any animation frame by frame, then prove the copy moves the same | reanimate | on |
 | `$remotion` | Generate walkthrough videos with Remotion | stitch | on |
 | `$shadcn-ui` | Find, install and customise shadcn/ui components | stitch | on |
 | `$site-md` | Turn site requirements into a SITE.md project constitution | stitch | on |

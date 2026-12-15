@@ -105,6 +105,11 @@ repo = "https://github.com/WorldFlowAI/everything-claude-code"
 ref  = "432485ba6b92c14fb357276a98957f348bcff9ee"
 license = "NONE  # !! no license file upstream: do not redistribute, private use only"
 
+[sources.reanimate]
+repo = "https://github.com/NiazMorshed2007/reanimate"
+ref  = "3f7a55a2986a84ca2173e86ee9127eefe31d046d"
+license = "MIT"
+
 # ---------------------------------------------------------------- categories
 [categories]
 "00-ground-rules"      = { tag = "RULES",  about = "How the agent should behave on every coding task." }
@@ -927,3 +932,11 @@ source = "ponytail"
 path = "skills/ponytail-gain"
 category = "09-meta"
 summary = "Show ponytail's measured savings in code, cost and speed"
+
+# ================================================ added 2026-12-15
+[[skill]]
+name = "reanimate"
+source = "reanimate"
+path = "skills/reanimate"
+category = "05-frontend"
+summary = "Clone any animation frame by frame, then prove the copy moves the same"

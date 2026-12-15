@@ -61,7 +61,7 @@ After installing, restart Claude Code and T3 Code so they rescan.
 ## Index
 
 <!-- index:start -->
-117 of 125 skills are installed (the rest are `enabled = false` in catalog.toml).
+118 of 126 skills are installed (the rest are `enabled = false` in catalog.toml).
 
 ### [00-ground-rules](skills/00-ground-rules/) · RULES
 How the agent should behave on every coding task.
@@ -176,6 +176,7 @@ Web UI design, accessibility, React/Next.js, browser testing.
 | `$frontend-design` | Distinctive, deliberate UI instead of the generic AI look | anthropic | on |
 | `$frontend-patterns` | React and Next patterns for state, performance and UI | everythingcc | on |
 | `$react-vite-dashboard` | Build a React + Vite dashboard with TanStack Query and tokens | stitch | on |
+| `$reanimate` | Clone any animation frame by frame, then prove the copy moves the same | reanimate | on |
 | `$remotion` | Generate walkthrough videos with Remotion | stitch | on |
 | `$shadcn-ui` | Find, install and customise shadcn/ui components | stitch | on |
 | `$site-md` | Turn site requirements into a SITE.md project constitution | stitch | on |
